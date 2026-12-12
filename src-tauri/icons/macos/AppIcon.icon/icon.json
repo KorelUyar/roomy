@@ -1,0 +1,46 @@
+{
+  "fill": {
+    "solid": "srgb:0.23922,0.54510,1.00000,1.00000"
+  },
+  "fill-specializations": [
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.13725,0.34510,0.69020,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "name": "roomy",
+          "image-name-specializations": [
+            {
+              "value": "roomy-light.png"
+            },
+            {
+              "appearance": "dark",
+              "value": "roomy-dark.png"
+            }
+          ],
+          "glass": false
+        }
+      ],
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "specular": false
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}
