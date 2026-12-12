@@ -641,15 +641,7 @@ mod mac {
         ));
 
         let auto = run("/usr/bin/defaults", &["read", "/Library/Preferences/com.apple.loginwindow", "autoLoginUser"]);
-        out.push(check(
-            "autoLogin",
-            if auto.contains("does not exist") || auto.trim().is_empty() {
-                "ok"
-            } else {
-                "warn"
-            },
-            None,
-        ));
+        out.push(check("autoLogin", auto_login_status(&auto), None));
 
         // Remote Login (SSH): fine when it is wanted, worth knowing when it is not.
         let ssh = run("/bin/launchctl", &["print-disabled", "system"]);
@@ -716,6 +708,20 @@ mod mac {
 // ---------------------------------------------------------------------------
 // Windows
 // ---------------------------------------------------------------------------
+
+/// `defaults read … autoLoginUser` (stdout and stderr together): a missing key means no automatic
+/// login. Older macOS says "… does not exist", macOS 27 says "Could not find key …". No output at
+/// all means the tool failed or timed out, which proves nothing.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn auto_login_status(out: &str) -> &'static str {
+    if out.contains("does not exist") || out.contains("Could not find key") {
+        "ok"
+    } else if out.trim().is_empty() {
+        "unknown"
+    } else {
+        "warn"
+    }
+}
 
 #[cfg(windows)]
 mod win {
@@ -1072,5 +1078,15 @@ mod tests {
         let mut command = std::process::Command::new("/bin/sh");
         command.args(["-c", "echo out; echo err >&2"]);
         assert_eq!(run_tool(command, std::time::Duration::from_secs(5)), "out\nerr\n");
+    }
+
+    #[test]
+    fn auto_login_reads_both_missing_key_messages() {
+        let old = "2026-01-01 defaults[1:2] \nThe domain/default pair of (/Library/Preferences/com.apple.loginwindow, autoLoginUser) does not exist\n";
+        let new = "Error: Could not find key 'autoLoginUser' in domain 'com.apple.loginwindow'.\n";
+        assert_eq!(auto_login_status(old), "ok");
+        assert_eq!(auto_login_status(new), "ok");
+        assert_eq!(auto_login_status("korel\n"), "warn");
+        assert_eq!(auto_login_status(""), "unknown");
     }
 }
