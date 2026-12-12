@@ -3,7 +3,7 @@ import { api, type StartupItem, type Unwanted } from "../api";
 import { formatBytes, shortPath } from "../format";
 import { formatCount, t } from "../i18n";
 import { Icon } from "../icons";
-import { busyNow, findIssue, fixIssue, refreshBloat, refreshLists, scanBloat, setSelected, setState, toast, useStore, type SelItem } from "../store";
+import { busyNow, findIssue, fixIssue, getState, refreshBloat, refreshLists, scanBloat, setSelected, setState, toast, useStore, type SelItem } from "../store";
 import { FileIcon, Header } from "../ui";
 
 const STEPS = ["software", "startup", "processes"] as const;
@@ -58,7 +58,12 @@ function UnwantedRow({ item }: { item: Unwanted }) {
   const remove = () => {
     if (item.removal === "trash") {
       // Goes through the normal delete dialog (Trash by default, app data included).
-      const sel: SelItem = { path: item.target, name: item.name, size: item.size, kind: "app", mode: "trash", cleanup: false, icon: item.icon || null };
+      // The dialog offers the app's Library data only for items that carry their app info.
+      const app = getState().apps?.find((a) => a.path === item.target) ?? {
+        id: item.target, name: item.name, path: item.target, icon: item.icon || "", bundleId: null, version: null, publisher: null,
+        size: item.size, lastUsed: null, installed: null, removal: "trash" as const, running: item.running, store: false,
+      };
+      const sel: SelItem = { path: item.target, name: item.name, size: item.size, kind: "app", mode: "trash", cleanup: false, icon: item.icon || null, app };
       setSelected([sel], true);
       setState({ confirmOpen: true });
     } else if (item.removal === "uninstaller") {
