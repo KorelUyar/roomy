@@ -33,6 +33,7 @@ import { FoldersView } from "./views/Folders";
 import { HealthView } from "./views/Health";
 import { OverviewView } from "./views/Overview";
 import { ProtectionView } from "./views/Protection";
+import brandMark from "./assets/brand-mark.svg";
 
 // How the computer is doing, what takes up space, and what should not be there.
 const NAV: { view: View; icon: string }[][] = [
@@ -163,11 +164,7 @@ function Sidebar() {
     <aside className="sidebar">
       <div className="sidebar-top" data-tauri-drag-region>
         <span className="brand" data-tauri-drag-region>
-          <span className="brand-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          <img className="brand-mark" src={brandMark} alt="" aria-hidden="true" />
           Roomy
         </span>
         {demo && <span className="pill">{t("overview.demo")}</span>}
@@ -512,11 +509,7 @@ export function App() {
       {frame === "windows" && (
         <div className="wintitle">
           <span className="wintitle-name">
-            <span className="brand-mark" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
+            <img className="brand-mark" src={brandMark} alt="" aria-hidden="true" />
             Roomy
           </span>
           <b>&#x2500;</b>
