@@ -737,7 +737,7 @@ export function createMock(opts: MockOptions): Transport {
 
   const meta: AppMeta = {
     platform: opts.platform,
-    version: "0.4.1",
+    version: "0.4.2",
     home: homePath,
     root,
     locale: opts.locale,
