@@ -40,13 +40,15 @@ function Intro({ busy }: { busy: boolean }) {
 
 function UnwantedRow({ item }: { item: Unwanted }) {
   const [busy, setBusy] = useState(false);
-  const act = async (work: () => Promise<unknown>, done: string) => {
+  // Only a process that really ended counts as quit (the backend refuses PIDs that changed hands).
+  const quit = async () => {
     // Not while a check-up or a fix is rewriting this very list.
     if (busyNow()) return;
     setBusy(true);
     try {
-      await work();
-      toast(done);
+      const stopped = await api.bloatQuit(item.pids);
+      if (stopped > 0) toast(t("bloat.quitDone", { name: item.name }));
+      else toast(t("health.quitFailed", { name: item.name }), "warn");
       await refreshBloat();
     } catch (error) {
       toast(t("toast.error", { error: String(error) }), "warn");
@@ -94,7 +96,7 @@ function UnwantedRow({ item }: { item: Unwanted }) {
       </span>
       {item.size > 0 && <span className="row-size">{formatBytes(item.size)}</span>}
       {item.running && (
-        <button type="button" className="btn small" disabled={busy} onClick={() => void act(() => api.bloatQuit(item.pids), t("bloat.quitDone", { name: item.name }))}>
+        <button type="button" className="btn small" disabled={busy} onClick={() => void quit()}>
           {t("bloat.quit")}
         </button>
       )}
