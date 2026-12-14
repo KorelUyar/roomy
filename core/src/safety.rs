@@ -228,8 +228,24 @@ fn build_rules() -> Rules {
 /// `/private/etc/x`). The last component is kept as it is: deleting a symlink
 /// removes the link, not what it points to.
 fn resolved(path: &Path) -> Option<PathBuf> {
-    let parent = path.parent()?.canonicalize().ok()?;
+    let parent = plain(path.parent()?.canonicalize().ok()?);
     Some(parent.join(path.file_name()?))
+}
+
+/// Windows `canonicalize` answers in verbatim form (`\\?\C:\Windows`,
+/// `\\?\UNC\server\share`); the rules are written without it, so strip it.
+fn plain(p: PathBuf) -> PathBuf {
+    let s = p.to_string_lossy();
+    if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{rest}"));
+    }
+    if let Some(rest) = s.strip_prefix(r"\\?\") {
+        let b = rest.as_bytes();
+        if b.len() >= 2 && b[1] == b':' {
+            return PathBuf::from(rest);
+        }
+    }
+    p
 }
 
 /// Folders every disk carries for the system: its trash, its search index …
@@ -319,6 +335,16 @@ fn hard(path: &Path) -> bool {
 #[cfg(all(test, not(windows)))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn strips_windows_verbatim_prefix() {
+        assert_eq!(plain(PathBuf::from(r"\\?\C:\Windows")), PathBuf::from(r"C:\Windows"));
+        assert_eq!(plain(PathBuf::from(r"\\?\UNC\srv\share\x")), PathBuf::from(r"\\srv\share\x"));
+        // Volume GUID paths have no drive letter form: left alone.
+        let guid = r"\\?\Volume{0000}\x";
+        assert_eq!(plain(PathBuf::from(guid)), PathBuf::from(guid));
+        assert_eq!(plain(PathBuf::from("/private/etc")), PathBuf::from("/private/etc"));
+    }
 
     #[test]
     fn protects_system_and_home_roots() {

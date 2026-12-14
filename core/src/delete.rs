@@ -169,6 +169,15 @@ fn remove_best_effort(path: &Path) -> (u64, u64) {
 }
 
 fn remove_file(path: &Path, md: &fs::Metadata) -> std::io::Result<()> {
+    // A link to a folder (symlink or junction) on Windows is removed like a
+    // folder; `remove_dir` takes the link only, never what it points to.
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::FileTypeExt;
+        if md.file_type().is_symlink_dir() {
+            return fs::remove_dir(path);
+        }
+    }
     match fs::remove_file(path) {
         Ok(()) => Ok(()),
         Err(e) => {
