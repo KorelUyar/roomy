@@ -82,6 +82,8 @@ const en = {
   "files.appData": "Include app data",
   "files.appDataHint": "Files that apps keep in the Library. Only delete what you recognise.",
   "files.empty": "No files this large",
+  "files.failed": "Roomy could not list the large files",
+  "files.retry": "Try again",
   "files.more": "Show more",
 
   "folders.home": "Home",
@@ -541,6 +543,8 @@ const de: Record<Key, string> = {
   "files.appData": "App-Daten einbeziehen",
   "files.appDataHint": "Dateien, die Apps in der Library ablegen. Lösche nur, was du kennst.",
   "files.empty": "Keine so grossen Dateien",
+  "files.failed": "Roomy konnte die grossen Dateien nicht auflisten",
+  "files.retry": "Nochmals versuchen",
   "files.more": "Mehr anzeigen",
 
   "folders.home": "Benutzerordner",

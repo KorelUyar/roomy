@@ -43,16 +43,23 @@ export function FilesView() {
   const [filter, setFilter] = useState<Filter>("all");
   const [appData, setAppData] = useState(false);
   const [limit, setLimit] = useState(PAGE);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!scanned) return;
     let alive = true;
     setFiles(null);
-    void api.largeFiles(diskRoot, 0, 3000).then((list) => alive && setFiles(list));
+    setFailed(false);
+    api
+      .largeFiles(diskRoot, 0, 3000)
+      .then((list) => alive && setFiles(list))
+      // A failed call must not leave the skeleton up for ever.
+      .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, [version, scanned, diskRoot]);
+  }, [version, scanned, diskRoot, attempt]);
 
   // What is on its way out is gone from the list at once.
   const base = useMemo(() => (files ?? []).filter((f) => (appData || !f.appData) && !pending.has(f.path)), [files, appData, pending]);
@@ -107,6 +114,13 @@ export function FilesView() {
             <p className="waiting">{t("scan.waiting")}</p>
             <Skeleton />
           </>
+        ) : failed ? (
+          <div className="failed">
+            <Empty icon="file" title={t("files.failed")} />
+            <button type="button" className="btn" onClick={() => setAttempt((a) => a + 1)}>
+              {t("files.retry")}
+            </button>
+          </div>
         ) : !files ? (
           <Skeleton />
         ) : shown.length === 0 ? (

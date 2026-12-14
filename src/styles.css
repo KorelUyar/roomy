@@ -2910,3 +2910,14 @@ html[data-frame="windows"] .app {
   min-height: 0;
   height: auto;
 }
+
+/* A list that could not load: the message with a way to try again under it. */
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 40px;
+}
+.failed .empty {
+  padding-bottom: 20px;
+}
