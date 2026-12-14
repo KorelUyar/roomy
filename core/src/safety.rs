@@ -234,7 +234,7 @@ fn resolved(path: &Path) -> Option<PathBuf> {
 
 /// Windows `canonicalize` answers in verbatim form (`\\?\C:\Windows`,
 /// `\\?\UNC\server\share`); the rules are written without it, so strip it.
-fn plain(p: PathBuf) -> PathBuf {
+pub fn plain(p: PathBuf) -> PathBuf {
     let s = p.to_string_lossy();
     if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
         return PathBuf::from(format!(r"\\{rest}"));
